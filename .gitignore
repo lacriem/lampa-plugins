@@ -1,8 +1,6 @@
-*
-!modules/
-!modules/**/*
-modules/**/*.zip
+﻿*
+!.gitignore
+!README.md
+!cub.js
 !plugins/
 !plugins/**/*
-!README.md
-!.gitignore
