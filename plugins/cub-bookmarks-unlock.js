@@ -37,9 +37,10 @@
     var CONFIG = {
         fakePremium: true,      // pretend that CUB Premium is active
         unlockMarks: true,      // keep CUB status marks visible and usable locally
-        blockCubNetwork: true,  // block CUB hosts (XHR/jQuery/scripts)
+        blockCubNetwork: true,  // block CUB hosts (XHR/jQuery/scripts), except TMDB proxy
         hideCubUi: true,        // hide CUB account UI, store, feed, anime/relise
-        resetCubSession: true   // drop a previously saved CUB token
+        resetCubSession: true,  // drop a previously saved CUB token
+        keepTmdbProxy: true     // keep CUB TMDB proxy + mirrors + geo working
     };
 
     function log() {
@@ -97,12 +98,21 @@
         // ------------------------------------------------------------------
 
         settings.socket_use = false;        // no WebSocket to soc_mirrors
-        settings.mirrors = false;           // no /api/checker mirror probing
-        settings.geo = false;               // no request to geo.<cub_domain>
         settings.services = false;          // no CUB event plugins (snow, etc.)
         settings.feed = false;              // hide CUB-powered "Feed"
         settings.plugins_store = false;     // hide CUB plugin/extension store
         settings.account_sync = false;      // no CUB sync
+
+        // TMDB is blocked in Russia, so the CUB TMDB proxy (apitmdb.* /
+        // imagetmdb.*), mirror selection (/api/checker) and geo detection must
+        // keep working to keep the main page and card images loading.
+        if (CONFIG.keepTmdbProxy) {
+            settings.mirrors = true;
+            settings.geo = true;
+        } else {
+            settings.mirrors = false;
+            settings.geo = false;
+        }
 
         // account_use stays true on purpose: many UI checks use it to show the
         // "CUB status" marks section, which we want to unlock locally.
@@ -124,16 +134,19 @@
             'blacklist',
             'persons',
             'metadata',
-            'install_proxy',
             'remote_configuration',
             'friends'
         ];
+
+        if (!CONFIG.keepTmdbProxy) disabledFeatures.push('install_proxy');
 
         settings.disable_features = settings.disable_features || {};
 
         for (var i = 0; i < disabledFeatures.length; i++) {
             settings.disable_features[disabledFeatures[i]] = true;
         }
+
+        if (CONFIG.keepTmdbProxy) settings.disable_features.install_proxy = false;
 
         // ------------------------------------------------------------------
         // 2. Storage: TMDB source directly, no CUB session, fake premium user
@@ -146,9 +159,10 @@
                 Storage.remove('account_email');
             }
 
-            // TMDB directly (CUB source and CUB TMDB proxy are CUB-dependent)
+            // TMDB source (CUB catalog is not used), but the TMDB proxy stays
+            // enabled because direct TMDB is blocked in Russia
             Storage.set('source', 'tmdb', true);
-            Storage.set('proxy_tmdb', false, true);
+            Storage.set('proxy_tmdb', CONFIG.keepTmdbProxy ? true : false, true);
 
             // Make sure dev overrides cannot turn ads/premium spoof back off
             Storage.set('developer_ads', false, true);
@@ -373,6 +387,16 @@
             });
         }
 
+        // Search should only use TMDB discovery; the CUB search source lives on
+        // a blocked CUB host and would just fail
+        try {
+            if (L.Api && L.Api.sources && L.Api.sources.tmdb && typeof L.Api.sources.tmdb.discovery === 'function') {
+                L.Api.availableDiscovery = function () {
+                    return [L.Api.sources.tmdb.discovery()];
+                };
+            }
+        } catch (e) {}
+
         // ------------------------------------------------------------------
         // 7. Block CUB network requests at the plugin level
         // ------------------------------------------------------------------
@@ -437,6 +461,29 @@
             }
         }
 
+        // Parts of CUB infrastructure that must stay reachable for the TMDB
+        // proxy and mirror selection to work (TMDB itself is blocked in RU)
+        function isAllowedCubUrl(url, host) {
+            if (!CONFIG.keepTmdbProxy) return false;
+
+            // TMDB API/image proxy subdomains and geo detection
+            var allowedPrefixes = ['tmdb.', 'apitmdb.', 'imagetmdb.', 'geo.'];
+
+            for (var i = 0; i < allowedPrefixes.length; i++) {
+                if (host.indexOf(allowedPrefixes[i]) === 0) return true;
+            }
+
+            // Mirror health checks (/api/checker) on the root mirror host
+            try {
+                var a = document.createElement('a');
+                a.href = url;
+
+                if ((a.pathname || '').indexOf('/api/checker') === 0) return true;
+            } catch (e) {}
+
+            return false;
+        }
+
         function isCubUrl(url) {
             var host = hostOf(url);
 
@@ -446,13 +493,20 @@
             // same-origin and must not be blocked, otherwise the app dies.
             if (host === String(window.location.hostname || '').toLowerCase()) return false;
 
+            var matched = false;
+
             for (var i = 0; i < CUB_HOSTS.length; i++) {
                 var d = CUB_HOSTS[i];
 
-                if (host === d || host.slice(-d.length - 1) === '.' + d) return true;
+                if (host === d || host.slice(-d.length - 1) === '.' + d) {
+                    matched = true;
+                    break;
+                }
             }
 
-            return false;
+            if (!matched) return false;
+
+            return !isAllowedCubUrl(url, host);
         }
 
         function filterUrls(items) {
