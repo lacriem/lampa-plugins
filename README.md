@@ -9,6 +9,13 @@
 | Плагин | Описание |
 |--------|-----------|
 | `external-player` | Открытие видео потоков во внешнем плеере (PotPlayer и др.) |
+| `cub-bookmarks-unlock` | CUB Premium без аккаунта CUB: разблокировка закладок и меток, отключение рекламы и зависимости от CUB |
+
+### Установка плагинов
+
+Плагины подключаются в Lampa по URL (Настройки → Расширения → Плагины → Добавить плагин).
+
+- `cub-bookmarks-unlock`: https://lacriem.github.io/lampa-plugins/plugins/cub-bookmarks-unlock.js
 
 ## Балансёры — `modules/`
 
