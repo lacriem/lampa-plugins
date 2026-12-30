@@ -15,7 +15,11 @@
 
 Плагины подключаются в Lampa по URL (Настройки → Расширения → Плагины → Добавить плагин).
 
-- `cub-bookmarks-unlock`: https://lacriem.github.io/lampa-plugins/plugins/cub-bookmarks-unlock.js
+**`cub-bookmarks-unlock`** — CUB Premium без аккаунта CUB: разблокировка закладок и меток, отключение рекламы и зависимости от CUB.
+
+- GitHub Pages: https://lacriem.github.io/lampa-plugins/plugins/cub-bookmarks-unlock.js
+- Зеркало (.io): https://cdn.statically.io/gh/lacriem/lampa-plugins@main/plugins/cub-bookmarks-unlock.js
+- Быстрое зеркало: https://cdn.jsdelivr.net/gh/lacriem/lampa-plugins@main/plugins/cub-bookmarks-unlock.js
 
 ## Балансёры — `modules/`
 
