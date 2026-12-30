@@ -19,7 +19,7 @@
 **`cub-bookmarks-unlock`** — CUB Premium без аккаунта CUB: разблокировка закладок и меток, отключение рекламы и зависимости от CUB.
 
 - GitHub Pages: https://lacriem.github.io/lampa-plugins/cub.js
-- Рабочее зеркало (рекомендуется): https://cdn.jsdelivr.net/gh/lacriem/lampa-plugins@v1/cub.js
+- Рабочее зеркало (рекомендуется): https://cdn.jsdelivr.net/gh/lacriem/lampa-plugins@v1.1/cub.js
 - Зеркало: https://raw.githack.com/lacriem/lampa-plugins/v1/cub.js
 
 ## Балансёры — `modules/`
@@ -43,5 +43,5 @@
 Устанавливается вторым плагином вместе с `cub-bookmarks-unlock`. Подменяет локальное состояние входа: `Permit.access=true`, фейковые `token`, `account`, `profile`, `account_email` (например, для проверки `SkazUI.loggedIn()`), `Permit.user` с premium до 2099. `Permit.sync` остаётся `false`; серверную проверку токена/подписки на стороне стороннего сервиса это не обходит.
 
 - GitHub Pages: https://lacriem.github.io/lampa-plugins/account.js
-- Зеркало: https://cdn.jsdelivr.net/gh/lacriem/lampa-plugins@v1/account.js
+- Зеркало: https://cdn.jsdelivr.net/gh/lacriem/lampa-plugins@v1.1/account.js
 - Зеркало: https://raw.githack.com/lacriem/lampa-plugins/v1/account.js
